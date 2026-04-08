@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WCal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,700;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="wcal.css"/>
+</head>
+<body>
+
+<!-- Mobile top bar -->
+<div class="mobile-topbar" id="mobileTopbar">
+  <button class="mobile-menu-btn" id="mobileSidebarBtn" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="mobile-logo">Wall<span>Calendar</span></div>
+  <button class="mobile-menu-btn" id="mobileTodayBtn" aria-label="Today">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+  </button>
+</div>
+
+<!-- Drawer backdrop -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<!-- Reminder popup -->
+<div class="reminder-popup" id="reminderPopup">
+  <div class="rp-header">
+    <span class="rp-bell">🔔</span>
+    <span class="rp-title-text" id="rpTitle"></span>
+    <button class="rp-close" id="rpClose">&#x2715;</button>
+  </div>
+  <div class="rp-body" id="rpBody"></div>
+  <button class="rp-dismiss" id="rpDismiss">Got it</button>
+</div>
+
+<!-- Toast -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle"></span>
+      <button class="modal-close" id="modalClose">&#x2715;</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="app" id="app">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">wall<span>Calendar</span></div>
+
+    <!-- Today card (top of sidebar) -->
+    <div class="sidebar-today">
+      <div class="sidebar-today-date" id="sbTodayDate"></div>
+      <div class="sidebar-today-sub" id="sbTodaySub"></div>
+    </div>
+
+    <!-- Days left stat -->
+    <div class="days-left-card" id="daysLeftCard"></div>
+
+    <!-- Nav -->
+    <div class="sidebar-nav">
+      <div class="sidebar-section">Navigation</div>
+      <button class="nav-item active" id="navCal" onclick="setView('cal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Calendar
+      </button>
+      <button class="nav-item" id="navReminders" onclick="setView('reminders')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Reminders
+        <span class="nav-badge" id="reminderBadge"></span>
+      </button>
+    </div>
+
+    <!-- Jump to Date -->
+    <div>
+      <div class="sidebar-section">Jump to Date</div>
+      <div class="jump-nav">
+        <div class="jump-row">
+          <span class="jump-label">Year</span>
+          <div class="jump-spinner">
+            <button class="jump-arrow" id="jumpYearDown">&#8593;</button>
+            <input class="jump-input" type="number" id="jumpYear" min="1900" max="2100" placeholder="YYYY"/>
+            <button class="jump-arrow" id="jumpYearUp">&#8595;</button>
+          </div>
+        </div>
+        <div class="jump-row">
+          <span class="jump-label">Month</span>
+          <div class="jump-spinner">
+            <button class="jump-arrow" id="jumpMonthDown">&#8593;</button>
+            <input class="jump-input" type="text" id="jumpMonth" placeholder="Jan" maxlength="9" readonly/>
+            <button class="jump-arrow" id="jumpMonthUp">&#8595;</button>
+          </div>
+        </div>
+        <div class="jump-row">
+          <span class="jump-label">Day</span>
+          <div class="jump-spinner">
+            <button class="jump-arrow" id="jumpDayDown">&#8593;</button>
+            <input class="jump-input" type="number" id="jumpDay" min="1" max="31" placeholder="DD"/>
+            <button class="jump-arrow" id="jumpDayUp">&#8595;</button>
+          </div>
+        </div>
+        <button class="jump-go-btn" id="jumpGoBtn">Go →</button>
+      </div>
+    </div>
+
+    <!-- Reminders in sidebar -->
+    <div class="sidebar-reminders-section" id="sidebarRemindersSection">
+      <div class="sidebar-section">Reminders</div>
+      <div id="sidebarRemindersList"></div>
+      <button class="add-reminder-btn" id="sidebarAddRiBtn">＋ Add Reminder</button>
+    </div>
+
+    <!-- Range legend -->
+    <div>
+      <div class="sidebar-section">This Month</div>
+      <div class="range-legend" id="rangeLegend"></div>
+    </div>
+
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main" id="main">
+    <div class="cal-wrap">
+
+      <!-- Top bar: days left + nav + today -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="days-left-banner" id="daysLeftBanner"></div>
+        </div>
+        <div class="topbar-center">
+          <button class="month-nav-btn" id="prevBtn">&#8592;</button>
+          <span class="month-title" id="monthTitle"></span>
+          <button class="month-nav-btn" id="nextBtn">&#8594;</button>
+        </div>
+        <div class="topbar-right">
+          <button class="today-chip" id="todayBtn">Today</button>
+        </div>
+      </div>
+
+      <div class="cal-card">
+        <!-- Hero -->
+        <div class="hero">
+          <canvas id="heroCanvas"></canvas>
+          <div class="hero-overlay">
+            <div class="hero-month" id="heroMonth"></div>
+            <div class="hero-tagline" id="heroTagline"></div>
+          </div>
+          <div class="hero-weather" id="heroWeather"></div>
+        </div>
+
+        <!-- Month strip — centered, pill style -->
+        <div class="month-strip-wrap">
+          <div class="month-strip" id="monthStrip"></div>
+        </div>
+
+        <!-- Grid -->
+        <div class="cal-body">
+          <div class="weekdays">
+            <div class="wd wd-sun">Su</div>
+            <div class="wd">Mo</div><div class="wd">Tu</div><div class="wd">We</div>
+            <div class="wd">Th</div><div class="wd">Fr</div><div class="wd">Sa</div>
+          </div>
+          <div class="days-grid" id="daysGrid"></div>
+          <div class="range-bar" id="rangeBar"><span>Click &amp; drag to select a day range</span></div>
+          <!-- Date note panel -->
+          <div id="dateNotePanel" style="display:none;" class="date-note-panel">
+            <div class="dnp-header">
+              <span class="date-note-title" id="dateNotePanelTitle"></span>
+              <button class="dnp-close" id="dateNoteCloseBtn">&#x2715;</button>
+            </div>
+            <div class="date-note-festival" id="dateNoteFestival"></div>
+            <div class="date-note-text" id="dateNotePanelText"></div>
+            <textarea class="date-note-input" id="dateNoteInput" rows="2" placeholder="Add a note for this date..."></textarea>
+            <button class="rb-btn primary" id="dateNoteSaveBtn" style="margin-top:6px;width:100%;">Save Note</button>
+          </div>
+        </div>
+
+        <div class="cal-bottom" id="calBottom"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ── REMINDERS PANEL (right, visible in reminders view) ── -->
+  <aside class="reminders-panel" id="remindersPanel" style="display:none;">
+    <div class="rp-panel-header">
+      <div class="hp-section-title">All Reminders</div>
+      <button class="add-reminder-btn" id="rpAddRiBtn">＋ Add</button>
+    </div>
+    <div id="rpRemindersList"></div>
+  </aside>
+
+</div>
+
+<script src="wcal.js"></script>
+</body>
+</html>
